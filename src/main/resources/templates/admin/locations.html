@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>ЦНАПи — адмін</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+<main class="wrap" style="padding:32px 24px">
+    <p><a th:href="@{/admin}">← Адмінпанель</a></p>
+    <h1 class="page-title">Точки доступу</h1>
+    <p><a class="btn btn-dark" th:href="@{/admin/locations/new}">Додати точку</a></p>
+
+    <form class="filter" method="get" th:action="@{/admin/locations}">
+        <input type="search" name="q" th:value="${q}" placeholder="Пошук за назвою або адресою"/>
+        <select name="type">
+            <option value="">Усі типи</option>
+            <option value="CNAP" th:selected="${type != null and type.name() == 'CNAP'}">ЦНАП</option>
+            <option value="SUBDIVISION" th:selected="${type != null and type.name() == 'SUBDIVISION'}">Підрозділ</option>
+            <option value="REMOTE_WORKPLACE" th:selected="${type != null and type.name() == 'REMOTE_WORKPLACE'}">ВРМ</option>
+            <option value="STAROSTA" th:selected="${type != null and type.name() == 'STAROSTA'}">Староста</option>
+        </select>
+        <select name="communityId">
+            <option value="">Усі громади</option>
+            <option th:each="c : ${communities}" th:value="${c.id}" th:text="${c.name}"
+                    th:selected="${communityId != null and communityId == c.id}"></option>
+        </select>
+        <button class="btn btn-dark" type="submit">Показати</button>
+    </form>
+
+    <p class="meta" th:text="'Знайдено ' + ${items.size()}">0</p>
+
+    <div class="card-soft" th:each="item : ${items}">
+        <strong th:text="${item.name}">Назва</strong>
+        <div class="meta" th:text="${item.type} + ' · ' + ${item.address}">тип</div>
+        <p>
+            <a th:href="@{/admin/locations/{id}/edit(id=${item.id})}">Редагувати</a>
+            ·
+        </p>
+        <form th:action="@{/admin/locations/{id}/delete(id=${item.id})}" method="post" style="display:inline"
+              onsubmit="return confirm('Видалити цю точку?');">
+            <button class="btn btn-line" type="submit">Видалити</button>
+        </form>
+    </div>
+    <nav class="pager" th:if="${pages > 1}">
+        <a th:if="${currentPage > 0}"
+           th:href="@{/admin/locations(q=${q}, type=${type}, communityId=${communityId}, page=${currentPage - 1})}">‹</a>
+        <a th:each="p : ${#numbers.sequence(0, pages - 1)}"
+           th:href="@{/admin/locations(q=${q}, type=${type}, communityId=${communityId}, page=${p})}"
+           th:text="${p + 1}"
+           th:classappend="${p == currentPage} ? ' active'">1</a>
+        <a th:if="${currentPage + 1 < pages}"
+           th:href="@{/admin/locations(q=${q}, type=${type}, communityId=${communityId}, page=${currentPage + 1})}">›</a>
+    </nav>
+</main>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Адмінпанель</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+<main class="wrap" style="padding:40px 24px">
+    <p class="kicker">Службовий розділ</p>
+    <h1 class="page-title">Керування контентом</h1>
+    <p class="meta">Ця сторінка не в меню сайту. Закладку збережіть собі.</p>
+
+    <section class="cards" style="grid-template-columns:repeat(4,1fr)">
+        <article class="card"><h2 th:text="${cnap}">0</h2><p>ЦНАП</p></article>
+        <article class="card"><h2 th:text="${tp}">0</h2><p>Підрозділи</p></article>
+        <article class="card"><h2 th:text="${vrm}">0</h2><p>ВРМ</p></article>
+        <article class="card"><h2 th:text="${starosta}">0</h2><p>Старости</p></article>
+    </section>
+    <p class="meta">Опубліковано точок: <span th:text="${total}">0</span></p>
+
+    <hr class="section-line">
+
+    <ul>
+        <li><a th:href="@{/admin/locations}">ЦНАПи: список, додати, редагувати</a></li>
+        <li><a th:href="@{/admin/news}">Новини з фото</a></li>
+        <li><a th:href="@{/admin/import}">Імпорт Excel</a></li>
+        <li><a th:href="@{/locations}">Переглянути публічний довідник</a></li>
+        <li><a th:href="@{/}">На сайт</a></li>
+    </ul>
+
+    <form th:action="@{/logout}" method="post" style="margin-top:24px">
+        <button class="btn btn-line" type="submit">Вийти</button>
+    </form>
+</main>
+</body>
+</html>

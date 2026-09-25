@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{site.title}">Мережа ЦНАП області</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+</head>
+<body>
+<a class="skip-link" href="#main" th:text="#{nav.skip}">Перейти до змісту</a>
+
+<header class="site-header">
+    <div class="header-inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-main">Єдина мережа центрів надання адміністративних послуг</span>
+            <span class="brand-sub">Івано-Франківської області</span>
+        </a>
+
+        <nav class="nav" aria-label="Головне меню">
+            <a th:href="@{/}" th:text="#{nav.home}">Головна</a>
+            <a th:href="@{/news}" th:text="#{nav.news}">Новини</a>
+            <a th:href="@{/locations}" th:text="#{nav.map}">ЦНАПи</a>
+            <a th:href="@{/contacts}" th:text="#{nav.contacts}">Контакти</a>
+        </nav>
+
+        <div class="a11y-bar">
+            <button class="search-pill" type="button" onclick="focusSearch()" th:aria-label="#{a11y.search}">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="6.5"/>
+                    <path d="M16 16l5 5"/>
+                </svg>
+            </button>
+
+            <button type="button" class="theme-switch" id="ew-theme-toggle"
+                    role="switch" aria-checked="false"
+                    aria-label="Перемкнути світлу або темну тему">
+                <span class="theme-switch-knob" aria-hidden="true"></span>
+                <span class="theme-switch-icon theme-switch-sun" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+        </svg>
+    </span>
+                <span class="theme-switch-icon theme-switch-moon" aria-hidden="true">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+        </svg>
+    </span>
+            </button>
+
+            <button id="a11y-btn" class="a11y-btn" type="button" onclick="toggleA11y()"
+                    aria-haspopup="true" aria-expanded="false" aria-controls="a11y-panel"
+                    th:aria-label="#{a11y.menu}">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="5" r="2.2"/>
+                    <path d="M5 10h14M12 10v5M8 21l4-6 4 6"/>
+                </svg>
+            </button>
+
+            <div id="a11y-panel" class="a11y-panel" role="dialog" th:aria-label="#{a11y.menu}">
+                <h3 th:text="#{a11y.text}">Розмір тексту</h3>
+                <div class="size-btns">
+                    <button type="button" onclick="changeFont('-')" aria-label="Зменшити текст">−</button>
+                    <button type="button" onclick="changeFont('+')" aria-label="Збільшити текст">+</button>
+                </div>
+                <h3 th:text="#{a11y.contrast}">Контрастність</h3>
+                <button id="contrast-switch" class="switch" type="button" onclick="toggleContrast()"
+                        role="switch" th:aria-label="#{a11y.contrast}"><i></i></button>
+                <h3 th:text="#{a11y.lang}">Мова</h3>
+                <div class="lang-btns">
+                    <a href="#" onclick="setGoogleLang('uk'); return false;">UA</a>
+                    <a href="#" onclick="setGoogleLang('en'); return false;">EN</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main id="main" class="wrap">
+    <p class="kicker" th:text="#{dir.title}">Довідник</p>
+    <h1 class="page-title" th:text="#{site.title}">Єдина мережа центрів надання адміністративних послуг Івано-Франківської області</h1>
+    <p th:text="#{dir.lead}">Пошук за населеним пунктом, громадою або назвою.</p>
+
+    <form class="filter" method="get" th:action="@{/locations}">
+        <label class="visually-hidden" for="q">Пошук</label>
+        <input id="q" type="search" name="q" th:value="${q}" placeholder="Пошук: громада, село..."/>
+
+        <label class="visually-hidden" for="communityId">Громада</label>
+        <select id="communityId" name="communityId">
+            <option value="">Усі громади</option>
+            <option th:each="c : ${communities}"
+                    th:value="${c.id}"
+                    th:text="${c.name}"
+                    th:selected="${communityId != null and communityId == c.id}"></option>
+        </select>
+        <button class="btn btn-dark" type="submit">Показати</button>
+    </form>
+
+    <p class="chips">
+        <a th:href="@{/locations(q=${q}, communityId=${communityId})}"
+           th:classappend="${type == null} ? ' active'">Усі</a>
+        <a th:href="@{/locations(q=${q}, communityId=${communityId}, type='CNAP')}"
+           th:classappend="${type != null and type.name() == 'CNAP'} ? ' active'">ЦНАП</a>
+        <a th:href="@{/locations(q=${q}, communityId=${communityId}, type='SUBDIVISION')}"
+           th:classappend="${type != null and type.name() == 'SUBDIVISION'} ? ' active'">Підрозділи</a>
+        <a th:href="@{/locations(q=${q}, communityId=${communityId}, type='REMOTE_WORKPLACE')}"
+           th:classappend="${type != null and type.name() == 'REMOTE_WORKPLACE'} ? ' active'">ВРМ</a>
+        <a th:href="@{/locations(q=${q}, communityId=${communityId}, type='STAROSTA')}"
+           th:classappend="${type != null and type.name() == 'STAROSTA'} ? ' active'">Старости</a>
+    </p>
+
+    <div id="map" role="region" aria-label="Мапа мережі"></div>
+    <p class="meta" th:text="#{dir.found(${total})}">Знайдено 0 пунктів</p>
+
+    <hr class="section-line">
+
+    <div th:each="item : ${items}" style="margin:12px 0">
+        <a class="card-soft" th:href="@{/locations/{slug}(slug=${item.slug})}">
+            <span class="pill"
+                  th:classappend="${item.type.name() == 'CNAP'} ? ' pill-cnap' : (${item.type.name() == 'SUBDIVISION'} ? ' pill-tp' : (${item.type.name() == 'REMOTE_WORKPLACE'} ? ' pill-vrm' : ' pill-star'))"
+                  th:text="${item.type.name() == 'CNAP'} ? #{type.cnap} : (${item.type.name() == 'SUBDIVISION'} ? #{type.subdivision} : (${item.type.name() == 'REMOTE_WORKPLACE'} ? #{type.vrm} : #{type.starosta}))">тип</span>
+            <h2 style="margin:8px 0 4px;font-size:20px" th:text="${item.name}">Назва</h2>
+            <div class="meta" th:text="${item.address}">Адреса</div>
+        </a>
+    </div>
+    <nav class="pager" th:if="${pages > 1}" aria-label="Сторінки">
+        <a th:if="${currentPage > 0}"
+           th:href="@{/locations(q=${q}, type=${type}, communityId=${communityId}, page=${currentPage - 1})}"
+           aria-label="Попередня">‹</a>
+
+        <a th:each="p : ${#numbers.sequence(0, pages - 1)}"
+           th:href="@{/locations(q=${q}, type=${type}, communityId=${communityId}, page=${p})}"
+           th:text="${p + 1}"
+           th:classappend="${p == currentPage} ? ' active'">1</a>
+
+        <a th:if="${currentPage + 1 < pages}"
+           th:href="@{/locations(q=${q}, type=${type}, communityId=${communityId}, page=${currentPage + 1})}"
+           aria-label="Наступна">›</a>
+    </nav>
+</main>
+
+<footer class="site-footer">
+    <div class="wrap" th:text="#{footer.copy}">Єдина мережа центрів надання адміністративних послуг Івано-Франківської області</div>
+</footer>
+
+<script th:src="@{/js/ui.js}"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script th:inline="javascript">
+    const points = /*[[${mapPoints}]]*/ [];
+    const map = L.map('map').setView([48.92, 24.71], 8);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(map);
+    const colors = { CNAP:'#111', SUBDIVISION:'#1a5fd0', REMOTE_WORKPLACE:'#4f8a57', STAROSTA:'#6b7280', DIIA_CENTER:'#c05621' };
+    function pinIcon(color) {
+        const svg = encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="25" height="41" viewBox="0 0 25 41"><path fill="'+color+'" stroke="#fff" stroke-width="1.2" d="M12.5 1.2C6.2 1.2 1.2 6.2 1.2 12.5c0 8.7 11.3 26.2 11.3 26.2S23.8 21.2 23.8 12.5C23.8 6.2 18.8 1.2 12.5 1.2z"/><circle cx="12.5" cy="12.5" r="4.2" fill="#fff"/></svg>');
+        return L.icon({ iconUrl:'data:image/svg+xml;charset=UTF-8,'+svg, iconSize:[25,41], iconAnchor:[12,41], popupAnchor:[0,-34] });
+    }
+    const bounds = [];
+    (points || []).forEach(p => {
+        let lat = p.latitude, lng = p.longitude;
+        if (!lat || !lng) return;
+        if (lat < 40 && lng > 40) { const t = lat; lat = lng; lng = t; }
+        const m = L.marker([lat, lng], { icon: pinIcon(colors[p.type] || colors.CNAP) }).addTo(map);
+        const url = 'https://www.google.com/maps/search/?api=1&query=' + lat + ',' + lng;
+        m.bindPopup('<strong>'+p.name+'</strong><br><a href="'+url+'" target="_blank">Open Google Maps</a>');
+        bounds.push([lat, lng]);
+    });
+    if (bounds.length > 1) map.fitBounds(bounds, { padding: [24, 24] });
+</script>
+</body>
+</html>

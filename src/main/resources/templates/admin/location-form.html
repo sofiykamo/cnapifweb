@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Точка доступу</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+<main class="wrap" style="padding:32px 24px">
+    <p><a th:href="@{/admin/locations}">← До списку</a></p>
+    <h1 class="page-title" th:text="${item.id == null} ? 'Нова точка' : 'Редагування'">Форма</h1>
+
+    <form class="card" th:action="@{/admin/locations/save}" method="post" th:object="${item}">
+        <input type="hidden" th:field="*{id}"/>
+        <input type="hidden" th:field="*{slug}"/>
+        <p><label>Назва<br><input style="width:100%" th:field="*{name}" required/></label></p>
+        <p><label>Тип<br>
+            <select th:field="*{type}">
+                <option th:each="t : ${types}" th:value="${t}" th:text="${t}">тип</option>
+            </select>
+        </label></p>
+        <p><label>Громада<br>
+            <select name="communityId">
+                <option value="">—</option>
+                <option th:each="c : ${communities}" th:value="${c.id}" th:text="${c.name}"
+                        th:selected="${item.community != null and item.community.id == c.id}"></option>
+            </select>
+        </label></p>
+        <p><label>Адреса<br><input style="width:100%" th:field="*{address}"/></label></p>
+        <p><label>Телефон<br><input th:field="*{phone}"/></label></p>
+        <p><label>Email<br><input th:field="*{email}"/></label></p>
+        <p><label>Сайт<br><input style="width:100%" th:field="*{website}"/></label></p>
+        <p><label>Графік (Пн … Сб …)<br><textarea style="width:100%" rows="6" th:field="*{schedule}"></textarea></label></p>
+        <p><label>Широта<br><input th:field="*{latitude}"/></label>
+            <label>Довгота<br><input th:field="*{longitude}"/></label></p>
+        <p>
+            <label><input type="checkbox" th:field="*{hasParking}"/> Стоянка</label>
+            <label><input type="checkbox" th:field="*{hasRamp}"/> Стоянка для осіб з інвалідністю</label>
+            <label><input type="checkbox" th:field="*{offersPassport}"/> Паспорт</label>
+            <label><input type="checkbox" th:field="*{offersDriverLicense}"/> Водійські</label>
+        </p>
+        <button class="btn btn-dark" type="submit">Зберегти</button>
+    </form>
+</main>
+</body>
+</html>

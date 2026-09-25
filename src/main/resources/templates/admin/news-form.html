@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Новина</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+<main class="wrap" style="padding:32px 24px">
+    <p><a th:href="@{/admin/news}">← До новин</a></p>
+    <h1 class="page-title">Новина</h1>
+    <form class="card" th:action="@{/admin/news/save}" method="post" th:object="${item}" enctype="multipart/form-data">
+        <input type="hidden" th:field="*{id}"/>
+        <input type="hidden" th:field="*{slug}"/>
+        <input type="hidden" th:field="*{imagePath}"/>
+        <p><label>Заголовок<br><input style="width:100%" th:field="*{title}" required/></label></p>
+        <p><label>Коротко<br><textarea style="width:100%" rows="3" th:field="*{summary}"></textarea></label></p>
+        <p><label>Текст<br><textarea style="width:100%" rows="10" th:field="*{body}"></textarea></label></p>
+        <p><label>Фото<br><input type="file" name="photo" accept="image/*"/></label></p>
+        <p th:if="*{imagePath != null}"><img th:src="*{imagePath}" alt="" style="max-width:240px"></p>
+        <button class="btn btn-dark" type="submit">Опублікувати</button>
+    </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Імпорт Excel</title>
+</head>
+<body>
+<h1>Імпорт реєстру ЦНАПів</h1>
+<form method="post" th:action="@{/admin/import}" enctype="multipart/form-data">
+    <input type="file" name="file" accept=".xlsx" required>
+    <button type="submit">Імпортувати</button>
+</form>
+<p th:if="${created != null}">
+    Створено: <span th:text="${created}"></span>,
+    оновлено: <span th:text="${updated}"></span>,
+    пропущено: <span th:text="${skipped}"></span>
+</p>
+<p><a href="/locations">До довідника</a></p>
+</body>
+</html>

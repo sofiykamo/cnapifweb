@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Новини — адмін</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+<main class="wrap" style="padding:32px 24px">
+    <p><a th:href="@{/admin}">← Адмінпанель</a></p>
+    <h1 class="page-title">Новини</h1>
+    <p><a class="btn btn-dark" th:href="@{/admin/news/new}">Додати новину</a></p>
+    <div class="card-soft" th:each="item : ${items}">
+        <img th:if="${item.imagePath != null}" th:src="${item.imagePath}" alt="" style="max-width:180px;border-radius:12px">
+        <h2 th:text="${item.title}">Заголовок</h2>
+        <p class="meta" th:text="${item.publishedAt}">дата</p>
+        <a th:href="@{/admin/news/{id}/edit(id=${item.id})}">Редагувати</a>
+        <form th:action="@{/admin/news/{id}/delete(id=${item.id})}" method="post" style="display:inline"
+              onsubmit="return confirm('Видалити новину?');">
+            <button class="btn btn-line" type="submit">Видалити</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>
