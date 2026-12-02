@@ -26,9 +26,9 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           push: true
-          tags: |
-            ghcr.io/${{ github.repository_owner }}/cnapifweb:latest
-            ghcr.io/${{ github.repository_owner }}/cnapifweb:${{ github.sha }}
+        tags: |
+            ghcr.io/sofiykamo/cnapifweb:latest
+            ghcr.io/sofiykamo/cnapifweb:${{ github.sha }}
 
   deploy:
     needs: build
