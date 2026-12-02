@@ -28,9 +28,7 @@ jobs:
           push: true
         tags: |
             ghcr.io/sofiykamo/cnapifweb:latest
-            ghcr.io/sofiykamo/cnapifweb:${{ github.sha }}
-
-  deploy:
+            ghcr.io/sofiykamo/cnapifweb:${{ github.sha }}  deploy:
     needs: build
     runs-on: self-hosted
     steps:
