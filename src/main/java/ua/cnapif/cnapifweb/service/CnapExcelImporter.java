@@ -96,8 +96,8 @@ public class CnapExcelImporter {
                 String sat = hours(text(row, 30));
                 boolean passport = yes(text(row, 31));
                 boolean driver = yes(text(row, 34));
-                Double latitude = number(row, 39);   
-Double longitude = number(row, 40);  
+                Double latitude = number(row, 37);   
+Double longitude = number(row, 38);  
 
                 String settlementName = first(city, town, village);
                 String address = buildAddress(postcode, settlementName, street, building);
