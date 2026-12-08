@@ -21,7 +21,10 @@ jobs:
           java-version: 17
           cache: maven
 
-      - run: mvn -B verify
+      - name: Build and test
+        run: mvn -B verify
+        env:
+        SPRING_DATASOURCE_URL: "jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1"
 
       - uses: docker/login-action@v3
         with:
