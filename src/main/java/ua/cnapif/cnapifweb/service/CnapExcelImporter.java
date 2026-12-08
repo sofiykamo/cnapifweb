@@ -96,6 +96,8 @@ public class CnapExcelImporter {
                 String sat = hours(text(row, 30));
                 boolean passport = yes(text(row, 31));
                 boolean driver = yes(text(row, 34));
+                Double latitude = number(row, 39);   
+Double longitude = number(row, 40);  
 
                 String settlementName = first(city, town, village);
                 String address = buildAddress(postcode, settlementName, street, building);
@@ -146,6 +148,10 @@ public class CnapExcelImporter {
                 loc.setOffersPassport(passport);
                 loc.setOffersDriverLicense(driver);
                 loc.setPublished(true);
+                if (latitude != null && longitude != null) {
+    loc.setLatitude(latitude);
+    loc.setLongitude(longitude);
+}
                 locations.save(loc);
 
                 if (isNew) created++; else updated++;
@@ -256,4 +262,13 @@ public class CnapExcelImporter {
         if (cell == null) return "";
         return FORMATTER.formatCellValue(cell).trim();
     }
+    private static Double number(Row row, int index) {
+    try {
+        String s = text(row, index).replace(",", ".");
+        if (s.isBlank()) return null;
+        return Double.parseDouble(s);
+    } catch (Exception e) {
+        return null;
+    }
+}
 }
